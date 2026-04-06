@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sign in to GeoRemind — your location-based smart reminder app." />
+    <title>GeoRemind — Sign In</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='80'>📍</text></svg>" />
+    <style>
+        /* ── Auth Page Layout ─────────────────────────────────────── */
+        .auth-wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-lg);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: var(--space-2xl) var(--space-xl);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+            animation: authCardIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes authCardIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: var(--space-xl);
+        }
+
+        .auth-logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto var(--space-md);
+            box-shadow: 0 8px 32px rgba(108, 99, 255, 0.35);
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        .auth-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+
+        .auth-header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* ── Tab Toggle ──────────────────────────────────── */
+        .auth-tabs {
+            display: flex;
+            background: var(--bg-glass);
+            border-radius: var(--radius-md);
+            padding: 4px;
+            margin-bottom: var(--space-xl);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px 16px;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-base);
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 16px rgba(108, 99, 255, 0.35);
+        }
+
+        .auth-tab:not(.active):hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        /* ── Auth Forms ──────────────────────────────────── */
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+            animation: formFadeIn 0.4s ease;
+        }
+
+        @keyframes formFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-form .form-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        .auth-form input[type="text"],
+        .auth-form input[type="email"],
+        .auth-form input[type="password"] {
+            width: 100%;
+            padding: 14px 16px 14px 46px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: var(--transition-base);
+            outline: none;
+        }
+
+        .auth-form input:focus {
+            border-color: var(--accent-primary);
+            background: rgba(108, 99, 255, 0.06);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.12);
+        }
+
+        .auth-form input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* ── Divider ────────────────────────────────────── */
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin: var(--space-lg) 0;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-subtle);
+        }
+
+        /* ── Google Sign In ─────────────────────────────── */
+        .btn-google {
+            width: 100%;
+            padding: 14px 24px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            transition: var(--transition-base);
+        }
+
+        .btn-google:hover {
+            background: var(--bg-glass-hover);
+            border-color: var(--border-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-google:active {
+            transform: translateY(0);
+        }
+
+        .google-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* ── Error Message ──────────────────────────────── */
+        .auth-error {
+            background: rgba(255, 107, 157, 0.1);
+            border: 1px solid rgba(255, 107, 157, 0.25);
+            color: var(--accent-tertiary);
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            margin-bottom: var(--space-md);
+            display: none;
+            animation: formFadeIn 0.3s ease;
+        }
+
+        .auth-error.visible {
+            display: block;
+        }
+
+        /* ── Message (Success) ──────────────────────────── */
+        .auth-message {
+            background: rgba(46, 204, 113, 0.1);
+            border: 1px solid rgba(46, 204, 113, 0.25);
+            color: #2ecc71;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            margin-bottom: var(--space-md);
+            display: none;
+            animation: formFadeIn 0.3s ease;
+        }
+
+        .auth-message.visible {
+            display: block;
+        }
+
+        /* ── Footer Link ────────────────────────────────── */
+        .auth-footer {
+            text-align: center;
+            margin-top: var(--space-lg);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .auth-footer a {
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .auth-footer a:hover {
+            color: var(--accent-primary-hover);
+            text-decoration: underline;
+        }
+
+        /* ── Password Strength ──────────────────────────── */
+        .password-strength {
+            height: 3px;
+            border-radius: 2px;
+            margin-top: 6px;
+            background: var(--bg-glass);
+            overflow: hidden;
+            transition: var(--transition-base);
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .password-strength-bar.weak {
+            width: 33%;
+            background: var(--accent-tertiary);
+        }
+
+        .password-strength-bar.medium {
+            width: 66%;
+            background: var(--accent-warn);
+        }
+
+        .password-strength-bar.strong {
+            width: 100%;
+            background: var(--accent-secondary);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <!-- Header -->
+            <div class="auth-header">
+                <div class="auth-logo">📍</div>
+                <h1>GeoRemind</h1>
+                <p>Location-based smart reminders</p>
+            </div>
+
+            <!-- Tab Toggle -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+                <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+            </div>
+
+            <!-- Error/Success -->
+            <div class="auth-error" id="auth-error"></div>
+            <div class="auth-message" id="auth-message"></div>
+
+            <!-- Login Form -->
+            <form class="auth-form active" id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="login-email" placeholder="you@example.com" required />
+                        <span class="input-icon">📧</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="login-password" placeholder="Enter your password" required />
+                        <span class="input-icon">🔒</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" id="login-btn">Sign In</button>
+            </form>
+
+            <!-- Signup Form -->
+            <form class="auth-form" id="signup-form" onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label for="signup-name">Full Name</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="signup-name" placeholder="John Doe" required />
+                        <span class="input-icon">👤</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="signup-email">Email</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="signup-email" placeholder="you@example.com" required />
+                        <span class="input-icon">📧</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="signup-password" placeholder="Min 6 characters" required
+                            minlength="6" oninput="checkPasswordStrength(this.value)" />
+                        <span class="input-icon">🔒</span>
+                    </div>
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="password-bar"></div>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" id="signup-btn">Create Account</button>
+            </form>
+
+
+
+            <!-- Footer -->
+            <div class="auth-footer">
+                <span id="footer-login">Don't have an account? <a onclick="switchTab('signup')">Sign up</a></span>
+                <span id="footer-signup" style="display:none;">Already have an account? <a
+                        onclick="switchTab('login')">Sign in</a></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        let supabaseClient = null;
+
+        async function loadSupabaseConfig() {
+            try {
+                const res = await fetch('/api/supabase-config');
+                if (!res.ok) throw new Error('Failed to load Supabase config');
+
+                const config = await res.json();
+                if (!config.supabaseUrl || !config.supabaseKey) {
+                    throw new Error('Supabase credentials missing.');
+                }
+
+                supabaseClient = supabase.createClient(config.supabaseUrl, config.supabaseKey);
+                checkAuthState();
+            } catch (err) {
+                showError('Could not connect to database. Please try again later.');
+                console.error(err);
+            }
+        }
+
+        // ── Auth State ────────────────────────────────────────────────────────
+        async function checkAuthState() {
+            const { data } = await supabaseClient.auth.getSession();
+            if (data.session) {
+                // Already logged in → go to main app
+                window.location.href = '/';
+            }
+        }
+
+        // ── Tab Switching ─────────────────────────────────────────────────────
+        function switchTab(tab) {
+            document.getElementById('login-form').classList.toggle('active', tab === 'login');
+            document.getElementById('signup-form').classList.toggle('active', tab === 'signup');
+            document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+            document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+            document.getElementById('footer-login').style.display = tab === 'login' ? '' : 'none';
+            document.getElementById('footer-signup').style.display = tab === 'signup' ? '' : 'none';
+            hideError();
+            hideMessage();
+        }
+
+        // ── Login ─────────────────────────────────────────────────────────────
+        async function handleLogin(e) {
+            e.preventDefault();
+            if (!supabaseClient) return;
+
+            const btn = document.getElementById('login-btn');
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Signing in...';
+            hideError();
+            hideMessage();
+
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) throw error;
+                window.location.href = '/';
+            } catch (err) {
+                showError(err.message || 'Authentication failed');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Sign In';
+            }
+        }
+
+        // ── Sign Up ───────────────────────────────────────────────────────────
+        async function handleSignup(e) {
+            e.preventDefault();
+            if (!supabaseClient) return;
+
+            const btn = document.getElementById('signup-btn');
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Creating account...';
+            hideError();
+            hideMessage();
+
+            try {
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: { full_name: name }
+                    }
+                });
+
+                if (error) throw error;
+
+                if (data.user && data.user.identities && data.user.identities.length === 0) {
+                    showError("This email is already registered.");
+                } else {
+                    // Pre-fill the login form
+                    document.getElementById('login-email').value = email;
+                    document.getElementById('login-password').value = password;
+
+                    // Switch to login tab and show success message
+                    switchTab('login');
+                    showMessage("Account created successfully! You can now sign in.");
+                }
+
+            } catch (err) {
+                showError(err.message || 'Signup failed');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Create Account';
+            }
+        }
+
+
+
+        // ── Password Strength ─────────────────────────────────────────────────
+        function checkPasswordStrength(pwd) {
+            const bar = document.getElementById('password-bar');
+            bar.className = 'password-strength-bar';
+            if (pwd.length === 0) return;
+            if (pwd.length < 6) { bar.classList.add('weak'); return; }
+            const hasUpper = /[A-Z]/.test(pwd);
+            const hasNumber = /[0-9]/.test(pwd);
+            const hasSpecial = /[^A-Za-z0-9]/.test(pwd);
+            const score = [pwd.length >= 8, hasUpper, hasNumber, hasSpecial].filter(Boolean).length;
+            if (score <= 1) bar.classList.add('weak');
+            else if (score <= 2) bar.classList.add('medium');
+            else bar.classList.add('strong');
+        }
+
+        // ── Error / Message Handling ──────────────────────────────────────────
+        function showError(msg) {
+            const el = document.getElementById('auth-error');
+            el.textContent = msg;
+            el.classList.add('visible');
+        }
+
+        function hideError() {
+            document.getElementById('auth-error').classList.remove('visible');
+        }
+
+        function showMessage(msg) {
+            const el = document.getElementById('auth-message');
+            el.textContent = msg;
+            el.classList.add('visible');
+        }
+
+        function hideMessage() {
+            document.getElementById('auth-message').classList.remove('visible');
+        }
+
+        // ── Init ──────────────────────────────────────────────────────────────
+        loadSupabaseConfig();
+    </script>
+</body>
+
+</html>
